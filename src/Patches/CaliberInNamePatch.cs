@@ -2,7 +2,7 @@ using System.Linq;
 using System.Reflection;
 using EFT.UI.DragAndDrop;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using TMPro;
 using UnityEngine;
 
@@ -18,8 +18,6 @@ public static class CaliberInNamePatch
     
     public class CaliberInShortName : ModulePatch
     {
-        private static readonly FieldInfo CaptionField = AccessTools.Field(typeof(GridItemView), "Caption");
-
         protected override MethodBase GetTargetMethod()
         {
             return AccessTools.Method(typeof(GridItemView), "ItemShortName");
@@ -31,7 +29,7 @@ public static class CaliberInNamePatch
             if (__instance.GetType() != typeof(GridItemView) && __instance is not TradingItemView) return;
             if (__instance is TradingItemView && !Settings.EnableShowNamesInTrading.Value) return;
             
-            var caption = (TextMeshProUGUI) CaptionField.GetValue(__instance);
+            var caption = __instance.Caption;
             if (caption == null) return;
             
             var maxWidth = ((RectTransform) __instance.transform).rect.width;
@@ -89,8 +87,6 @@ public static class CaliberInNamePatch
     
     public class CaptionMaxLinesPatch : ModulePatch
     {
-        private static readonly FieldInfo CaptionField = AccessTools.Field(typeof(GridItemView), "Caption");
-
         protected override MethodBase GetTargetMethod()
         {
             return AccessTools.Method(typeof(GridItemView), "UpdateItemName");
@@ -101,7 +97,7 @@ public static class CaliberInNamePatch
         {
             if (__instance.GetType() != typeof(GridItemView)) return;
 
-            var caption = (TextMeshProUGUI) CaptionField.GetValue(__instance);
+            var caption = __instance.Caption;
             if (caption == null) return;
 
             var caliber = Helper.GetCaliber(__instance.Item);

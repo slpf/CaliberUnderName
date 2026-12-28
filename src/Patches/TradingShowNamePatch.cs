@@ -1,9 +1,8 @@
-using System.Collections.Generic;
 using System.Reflection;
 using EFT.UI;
 using EFT.UI.DragAndDrop;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,9 +16,6 @@ public static class TradingShowNamePatch
 
     private static TraderDealScreen _dealScreen;
 
-    private static readonly FieldInfo TraderGridField = AccessTools.Field(typeof(TraderDealScreen), "_traderGridView");
-    private static readonly FieldInfo StashGridField = AccessTools.Field(typeof(TraderDealScreen), "_stashGridView");
-
     public static void Enable()
     {
         new TradingScreenShowPatch().Enable();
@@ -31,8 +27,8 @@ public static class TradingShowNamePatch
     {
         if (_dealScreen == null) return;
 
-        UpdateGrid(TraderGridField.GetValue(_dealScreen));
-        UpdateGrid(StashGridField.GetValue(_dealScreen));
+        UpdateGrid(_dealScreen._traderGridView);
+        UpdateGrid(_dealScreen._stashGridView);
     }
 
     private static void UpdateGrid(object gridView)
@@ -78,11 +74,6 @@ public static class TradingShowNamePatch
     
     public class TradingUpdateInfoPatch : ModulePatch
     {
-        private static readonly FieldInfo CaptionField = AccessTools.Field(typeof(GridItemView), "Caption");
-        private static readonly FieldInfo PriceField = AccessTools.Field(typeof(TradingItemView), "_price");
-        private static readonly FieldInfo CurrencyField = AccessTools.Field(typeof(TradingItemView), "_currency");
-        private static readonly FieldInfo SchemeIconField = AccessTools.Field(typeof(TradingItemView), "_schemeIcon");
-        
         protected override MethodBase GetTargetMethod()
         {
             return AccessTools.Method(typeof(TradingItemView), nameof(TradingItemView.UpdateInfo));
@@ -93,10 +84,10 @@ public static class TradingShowNamePatch
         {
             if (!Settings.EnableShowNamesInTrading.Value || !KeyHeld) return;
     
-            var caption = (TextMeshProUGUI) CaptionField.GetValue(__instance);
-            var price = (TextMeshProUGUI) PriceField.GetValue(__instance);
-            var currency = (TextMeshProUGUI) CurrencyField.GetValue(__instance);
-            var schemeIcon = (Image) SchemeIconField.GetValue(__instance);
+            var caption = __instance.Caption;
+            var price = __instance._price;
+            var currency = __instance._currency;
+            var schemeIcon = __instance._schemeIcon;
 
             if (caption != null)
             {

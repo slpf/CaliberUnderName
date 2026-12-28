@@ -1,7 +1,7 @@
 using System.Reflection;
 using EFT.UI.DragAndDrop;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace CaliberUnderName.Patches;
 
@@ -19,7 +19,7 @@ public class CaliberInWeaponInscriptionPatch : ModulePatch
         
         var caliberName = Settings.GetCaliber($"Caliber{inscription}"); 
         
-        if (caliberName.IsNullOrEmpty()) return;
+        if (string.IsNullOrEmpty(caliberName)) return;
         
         inscription = caliberName;
     }

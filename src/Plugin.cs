@@ -1,30 +1,35 @@
-﻿using BepInEx;
+﻿using System;
+using BepInEx;
 using System.Reflection;
+using ArmorClassIcon;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using CaliberUnderName.Patches;
+using UnityEngine;
 
-[assembly: AssemblyProduct("Caliber Under Name")]
-[assembly: AssemblyTitle("Caliber Under Name")]
-[assembly: AssemblyDescription("Adds a caliber label below the short name for ammo & ammo boxes")]
-[assembly: AssemblyCopyright("SLPF")]
-[assembly: AssemblyVersion("1.2.0")]
-[assembly: AssemblyFileVersion("1.2.0")]
-[assembly: AssemblyInformationalVersion("1.2.0")]
+[assembly: AssemblyProduct(ModInfo.Name)]
+[assembly: AssemblyTitle(ModInfo.Name)]
+[assembly: AssemblyDescription(ModInfo.Description)]
+[assembly: AssemblyCopyright(ModInfo.Copyright)]
+[assembly: AssemblyVersion(ModInfo.Version)]
+[assembly: AssemblyFileVersion(ModInfo.Version)]
+[assembly: AssemblyInformationalVersion(ModInfo.Version)]
 
 namespace CaliberUnderName;
 
-[BepInPlugin("com.slpf.caliberundername", "CaliberUnderName", "1.2.0")]
+[BepInPlugin(ModInfo.Guid, ModInfo.ClientName, ModInfo.Version)]
 [BepInDependency("xyz.drakia.Sense", BepInDependency.DependencyFlags.SoftDependency)]
-public class Plugin : BaseUnityPlugin
+[BepInDependency("com.sptushonka.core")]
+public class Plugin : BasePlugin
 {
     public static ManualLogSource LogSource;
     
-    private void Awake()
+    public override void Load()
     {
-        LogSource = Logger;
+        LogSource = Log;
         
         Settings.Init(Config);
-
+        
         new InitPatch().Enable();
         new CaliberInWeaponInscriptionPatch().Enable();
         new AmmoSortingComparatorPatch().Enable();
@@ -38,16 +43,21 @@ public class Plugin : BaseUnityPlugin
             Settings.InitAmandsSense();
             new AmandsSensePatch().Enable();
         }
+        
+        AddComponent<UpdateComponent>();
     }
     
-    private void Update()
+    public class UpdateComponent(IntPtr pointer) : MonoBehaviour(pointer)
     {
-        if (!Settings.EnableShowNamesInTrading.Value || !TradingShowNamePatch.InTraderScreen) return;
+        private void LateUpdate()
+        {
+            if (!Settings.EnableShowNamesInTrading.Value || !TradingShowNamePatch.InTraderScreen) return;
 
-        var keyNow = Settings.ShowNamesKeyBind.Value.IsPressed();
-        if (keyNow == TradingShowNamePatch.KeyHeld) return;
+            var keyNow = Settings.ShowNamesKeyBind.Value.IsPressed();
+            if (keyNow == TradingShowNamePatch.KeyHeld) return;
 
-        TradingShowNamePatch.KeyHeld = keyNow;
-        TradingShowNamePatch.UpdateTradingViews();
+            TradingShowNamePatch.KeyHeld = keyNow;
+            TradingShowNamePatch.UpdateTradingViews();
+        }
     }
 }

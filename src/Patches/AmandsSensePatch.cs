@@ -2,7 +2,7 @@ using System.Linq;
 using System.Reflection;
 using EFT.Interactive;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using TMPro;
 
 namespace CaliberUnderName.Patches;
