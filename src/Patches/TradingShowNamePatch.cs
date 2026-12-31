@@ -3,9 +3,7 @@ using EFT.UI;
 using EFT.UI.DragAndDrop;
 using HarmonyLib;
 using SPTushonka.Reflection.Patching;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace CaliberUnderName.Patches;
 
@@ -92,12 +90,10 @@ public static class TradingShowNamePatch
             if (caption != null)
             {
                 caption.gameObject.SetActive(true);
-                var caliberKey = Helper.GetCaliber(__instance.Item);
-                var hasCaliber = caliberKey != null && !string.IsNullOrEmpty(Settings.GetCaliber(caliberKey));
-                caption.overflowMode = hasCaliber ? TextOverflowModes.Overflow : TextOverflowModes.Truncate;
-                
-                caption.rectTransform.offsetMin = new Vector2(2, caption.rectTransform.offsetMin.y);
-                caption.rectTransform.offsetMax = new Vector2(-2, caption.rectTransform.offsetMax.y);
+                var rect = caption.rectTransform;
+                rect.offsetMin = new Vector2(CaliberInNamePatch.TradingPadding, rect.offsetMin.y);
+                rect.offsetMax = new Vector2(-CaliberInNamePatch.TradingPadding, rect.offsetMax.y);
+                CaliberInNamePatch.ApplyCaptionLayout(__instance);
             }
             
             if (price != null) price.gameObject.SetActive(false);

@@ -1,9 +1,9 @@
 ﻿using System;
 using BepInEx;
 using System.Reflection;
-using ArmorClassIcon;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
+using CaliberUnderName;
 using CaliberUnderName.Patches;
 using UnityEngine;
 
@@ -18,7 +18,7 @@ using UnityEngine;
 namespace CaliberUnderName;
 
 [BepInPlugin(ModInfo.Guid, ModInfo.ClientName, ModInfo.Version)]
-[BepInDependency("xyz.drakia.Sense", BepInDependency.DependencyFlags.SoftDependency)]
+[BepInDependency(AmandsSensePatch.PluginGuid, BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("com.sptushonka.core")]
 public class Plugin : BasePlugin
 {
@@ -38,11 +38,7 @@ public class Plugin : BasePlugin
         CaliberInNamePatch.Enable();
         TradingShowNamePatch.Enable();
         
-        if (HarmonyLib.AccessTools.TypeByName("AmandsSense.Components.AmandsSenseItem") != null)
-        {
-            Settings.InitAmandsSense();
-            new AmandsSensePatch().Enable();
-        }
+        AmandsSensePatch.EnableIfAvailable();
         
         AddComponent<UpdateComponent>();
     }
@@ -51,9 +47,9 @@ public class Plugin : BasePlugin
     {
         private void LateUpdate()
         {
-            if (!Settings.EnableShowNamesInTrading.Value || !TradingShowNamePatch.InTraderScreen) return;
+            if (!TradingShowNamePatch.InTraderScreen) return;
 
-            var keyNow = Settings.ShowNamesKeyBind.Value.IsPressed();
+            var keyNow = Settings.EnableShowNamesInTrading.Value && Settings.ShowNamesKeyBind.Value.IsPressed();
             if (keyNow == TradingShowNamePatch.KeyHeld) return;
 
             TradingShowNamePatch.KeyHeld = keyNow;

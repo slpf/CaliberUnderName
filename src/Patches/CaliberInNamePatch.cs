@@ -10,6 +10,19 @@ namespace CaliberUnderName.Patches;
 
 public static class CaliberInNamePatch
 {
+    internal const float TradingPadding = 2f;
+
+    internal static void ApplyCaptionLayout(GridItemView view)
+    {
+        var caption = view.Caption;
+        if (caption == null) return;
+
+        var count = Helper.GetCaliberNames(view.Item).Length;
+        caption.overflowMode = count > 0 ? TextOverflowModes.Overflow : TextOverflowModes.Truncate;
+        var rect = caption.rectTransform;
+        rect.sizeDelta = new Vector2(rect.sizeDelta.x, 16f + caption.fontSize * count);
+    }
+
     public static void Enable()
     {
         new CaliberInShortName().Enable();
@@ -33,26 +46,22 @@ public static class CaliberInNamePatch
             if (caption == null) return;
             
             var maxWidth = ((RectTransform) __instance.transform).rect.width;
-            if (maxWidth <= 0f) return;
-            
-            var caliber = Helper.GetCaliber(__instance.Item);
-            if (caliber != null)
+            var caliberNames = Helper.GetCaliberNames(__instance.Item);
+            if (caliberNames.Length > 0)
             {
+                if (__instance is TradingItemView) maxWidth -= 2f * TradingPadding;
+                var captionWidth = caption.rectTransform.rect.width;
+                if (captionWidth > 0f && (maxWidth <= 0f || captionWidth < maxWidth)) maxWidth = captionWidth;
+                var margin = caption.margin;
+                maxWidth -= margin.x + margin.z;
+
                 __result = Helper.StripAfter(__result, " - ");
                 if (Settings.StripValueMarks.Value) __result = Helper.RemoveMarks(__result);
             }
             
             __result = TruncateToFit(caption, __result, maxWidth);
             
-            if (caliber == null) return;
-            
-            var caliberNames = caliber.Split('/')
-                .Select(Settings.GetCaliber)
-                .Where(n => !string.IsNullOrEmpty(n))
-                .Distinct()
-                .ToList();
-            
-            if (caliberNames.Count == 0) return;
+            if (caliberNames.Length == 0) return;
             
             var hexColor = $"#{ColorUtility.ToHtmlStringRGBA(Settings.CaliberColor.Value)}";
             var caliberBlock = string.Join("\n", caliberNames
@@ -63,7 +72,7 @@ public static class CaliberInNamePatch
 
         private static string TruncateToFit(TextMeshProUGUI tmp, string text, float maxWidth)
         {
-            if (tmp.GetPreferredValues(text).x <= maxWidth) return text;
+            if (maxWidth <= 0f || string.IsNullOrEmpty(text) || tmp.GetPreferredValues(text).x <= maxWidth) return text;
 
             var lo = 1; 
             var hi = text.Length - 1;
@@ -97,25 +106,7 @@ public static class CaliberInNamePatch
         {
             if (__instance.GetType() != typeof(GridItemView)) return;
 
-            var caption = __instance.Caption;
-            if (caption == null) return;
-
-            var caliber = Helper.GetCaliber(__instance.Item);
-            
-            if (caliber != null)
-            {
-                var caliberCount = caliber.Split('/')
-                    .Select(Settings.GetCaliber)
-                    .Count(n => !string.IsNullOrEmpty(n));
-
-                caption.overflowMode = TextOverflowModes.Overflow;
-                caption.rectTransform.sizeDelta = new Vector2(caption.rectTransform.sizeDelta.x, 16f + caption.fontSize * caliberCount);
-            }
-            else
-            {
-                caption.overflowMode = TextOverflowModes.Truncate;
-                caption.rectTransform.sizeDelta = new Vector2(caption.rectTransform.sizeDelta.x, 16f);
-            }
+            ApplyCaptionLayout(__instance);
         }
     }
 }

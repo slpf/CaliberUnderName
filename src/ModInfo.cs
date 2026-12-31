@@ -1,4 +1,4 @@
-﻿namespace ArmorClassIcon;
+﻿namespace CaliberUnderName;
 
 public static class ModInfo
 {

@@ -30,6 +30,23 @@ public static class Helper
         return null;
     }
     
+    internal static string[] GetCaliberNames(Item item)
+    {
+        var key = GetCaliber(item);
+        if (string.IsNullOrEmpty(key)) return [];
+        if (!key.Contains('/'))
+        {
+            var name = Settings.GetCaliber(key);
+            return string.IsNullOrWhiteSpace(name) ? [] : [name];
+        }
+
+        return key.Split('/')
+            .Select(Settings.GetCaliber)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Distinct()
+            .ToArray();
+    }
+
     public static string RemoveMarks(string text)
     {
         if (string.IsNullOrEmpty(text)) return text;
