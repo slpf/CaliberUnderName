@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Reflection;
 using EFT.UI.DragAndDrop;
 using HarmonyLib;
@@ -50,11 +49,6 @@ public static class CaliberInNamePatch
             if (caliberNames.Length > 0)
             {
                 if (__instance is TradingItemView) maxWidth -= 2f * TradingPadding;
-                var captionWidth = caption.rectTransform.rect.width;
-                if (captionWidth > 0f && (maxWidth <= 0f || captionWidth < maxWidth)) maxWidth = captionWidth;
-                var margin = caption.margin;
-                maxWidth -= margin.x + margin.z;
-
                 __result = Helper.StripAfter(__result, " - ");
                 if (Settings.StripValueMarks.Value) __result = Helper.RemoveMarks(__result);
             }
@@ -64,8 +58,7 @@ public static class CaliberInNamePatch
             if (caliberNames.Length == 0) return;
             
             var hexColor = $"#{ColorUtility.ToHtmlStringRGBA(Settings.CaliberColor.Value)}";
-            var caliberBlock = string.Join("\n", caliberNames
-                .Select(n => $"<color={hexColor}>{TruncateToFit(caption, n, maxWidth)}</color>"));
+            var caliberBlock = $"<color={hexColor}>{string.Join("\n", caliberNames)}</color>";
 
             __result = Settings.SwapName.Value ? $"{caliberBlock}\n{__result}" : $"{__result}\n{caliberBlock}";
         }
